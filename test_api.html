@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .response { margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 3px; white-space: pre-wrap; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 3px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>API Test Tool</h1>
+    
+    <!-- Registration Test -->
+    <div class="test-section">
+        <h2>User Registration</h2>
+        <label>Username:</label>
+        <input type="text" id="reg-username" value="testuser">
+        <label>Email:</label>
+        <input type="email" id="reg-email" value="test@example.com">
+        <label>Password:</label>
+        <input type="password" id="reg-password" value="password123">
+        <button onclick="testRegister()">Test Registration</button>
+        <div id="reg-response" class="response"></div>
+    </div>
+
+    <!-- Login Test -->
+    <div class="test-section">
+        <h2>User Login</h2>
+        <label>Email:</label>
+        <input type="email" id="login-email" value="test@example.com">
+        <label>Password:</label>
+        <input type="password" id="login-password" value="password123">
+        <button onclick="testLogin()">Test Login</button>
+        <div id="login-response" class="response"></div>
+    </div>
+
+    <!-- Profile Test -->
+    <div class="test-section">
+        <h2>Get User Profile</h2>
+        <button onclick="testGetProfile()">Get Profile</button>
+        <div id="profile-response" class="response"></div>
+    </div>
+
+    <!-- Update Profile Test -->
+    <div class="test-section">
+        <h2>Update User Profile</h2>
+        <label>New Username:</label>
+        <input type="text" id="update-username" value="updateduser">
+        <label>New Email:</label>
+        <input type="email" id="update-email" value="updated@example.com">
+        <button onclick="testUpdateProfile()">Update Profile</button>
+        <div id="update-response" class="response"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost/axzar';
+
+        async function makeRequest(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+
+                if (data && method !== 'GET') {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                const result = await response.json();
+                
+                return {
+                    status: response.status,
+                    data: result
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    data: { error: error.message }
+                };
+            }
+        }
+
+        async function testRegister() {
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+
+            const result = await makeRequest('/auth/register', 'POST', {
+                username: username,
+                email: email,
+                password: password
+            });
+
+            document.getElementById('reg-response').textContent = 
+                `Status: ${result.status}\nResponse: ${JSON.stringify(result.data, null, 2)}`;
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const result = await makeRequest('/auth/login', 'POST', {
+                email: email,
+                password: password
+            });
+
+            document.getElementById('login-response').textContent = 
+                `Status: ${result.status}\nResponse: ${JSON.stringify(result.data, null, 2)}`;
+        }
+
+        async function testGetProfile() {
+            const result = await makeRequest('/users/profile', 'GET');
+            
+            document.getElementById('profile-response').textContent = 
+                `Status: ${result.status}\nResponse: ${JSON.stringify(result.data, null, 2)}`;
+        }
+
+        async function testUpdateProfile() {
+            const username = document.getElementById('update-username').value;
+            const email = document.getElementById('update-email').value;
+
+            const result = await makeRequest('/users/update', 'POST', {
+                username: username,
+                email: email
+            });
+
+            document.getElementById('update-response').textContent = 
+                `Status: ${result.status}\nResponse: ${JSON.stringify(result.data, null, 2)}`;
+        }
+    </script>
+</body>
+</html> 
